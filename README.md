@@ -13,14 +13,15 @@ The certificate is obtained with the ACME `dns-persist-01` challenge. The
 validation record is derived from your account, the domain and the CA, not
 from a per-order token. You publish it **once**; later runs reuse it.
 
-> **Experimental.** `instant-acme` implements
-> [draft-ietf-acme-dns-persist-04](https://datatracker.ietf.org/doc/html/draft-ietf-acme-dns-persist-04)
-> (`accountdigest=sha-256/<digest>`) and falls back to the draft-01 dialect when
-> the CA does not advertise `issuerDomainNames` (raw `accounturi`,
-> `issuer-domain-names`). Google's
+> **Experimental.** The example tracks
+> [draft-ietf-acme-dns-persist-04](https://datatracker.ietf.org/doc/html/draft-ietf-acme-dns-persist-04),
+> which binds the account with `accountdigest=sha-256/<digest>` and which the
+> CA signals through `issuerDomainNames` directory metadata. When a CA instead
+> serves the older draft-01 dialect (spelled `issuer-domain-names`, raw
+> `accounturi`), the example writes that form automatically. Google's
 > [September 2026 announcement](https://developers.google.com/public-key-infrastructure/updates/september2026-dns-persist-01)
-> documents draft-01, so with Google the example writes the raw account URL as
-> in Google's own example record.
+> documents draft-01, so with Google you get the raw account URL as in Google's
+> own example record.
 
 ## Configuration
 
@@ -73,7 +74,16 @@ exact record once (all names of a domain share it), for example:
   Value: "pki.goog; accounturi=...; policy=wildcard"
 ```
 
-Create that TXT record at your DNS provider. When it resolves, press Enter.
+That is the draft-01 form, which Google still serves. A draft-04 CA instead
+gets a record that binds the account by digest, with no account URL in DNS:
+
+```text
+  Value: "pki.goog; accountdigest=sha-256/<base64url digest>; policy=wildcard"
+```
+
+The example takes whichever form the CA's directory asks for; nothing is
+configured for it. Create that TXT record at your DNS provider. When it
+resolves, press Enter.
 The example submits the challenge, waits for validation, finalizes the order,
 writes `state/cert.pem` and `state/key.pem`, and starts the HTTPS server.
 
@@ -135,6 +145,11 @@ Things worth knowing:
   Without it the record only authorizes the exact name, and the wildcard
   authorization fails validation. Because the record is persistent, publish it
   with the policy from the start instead of adding it later.
+- The value's account-binding parameter follows the CA's revision: `accounturi`
+  for the draft-01 dialect (Google, Pebble today) and
+  `accountdigest=sha-256/<digest>` for draft-04. `policy=wildcard` is identical
+  in both, so a wildcard record only has to be rewritten when you switch CA or
+  the CA upgrades its revision.
 - A wildcard certificate covers exactly one label: `foo.example.com` yes,
   `a.b.example.com` no. Add `*.sub.example.com` if you need that, but note the
   record then sits at `_validation-persist.sub.example.com` — this example
@@ -278,10 +293,12 @@ Both secret files are written with mode `0600`. `state/` is git-ignored.
 
 ## Testing against Pebble
 
-Pebble implements the draft-01 dialect and advertises no directory metadata.
-Set `ca.root_certificate` to Pebble's root CA, `ca.issuer_domain_name` to
-`pebble.letsencrypt.org`, and `ca.directory_url` to your Pebble directory. The
-account then uses the raw account URL, which Pebble validates.
+Pebble implements the draft-01 dialect and advertises no directory metadata
+that would select draft-04. Set `ca.root_certificate` to Pebble's root CA,
+`ca.issuer_domain_name` to `pebble.letsencrypt.org`, and `ca.directory_url` to
+your Pebble directory. The account then uses the raw account URL, which Pebble
+validates. When Pebble advances to a later revision, the example follows the
+directory metadata without code changes.
 
 ## Library dependency and credit
 
@@ -295,9 +312,11 @@ Cargo points at the `dns-persist-01` branch of the fork
 `dns-persist-01` is not merged yet. It is fetched from GitHub, so no local
 checkout is needed.
 
-Google currently serves the draft-01 dialect; the branch includes the
-draft-01 compatibility (raw `accounturi` when the directory has no
-`issuerDomainNames` baseline, plus the `issuer-domain-names` spelling).
+The branch implements draft-04 and keeps draft-01 compatibility for CAs that
+still serve it. Records use `accountdigest=sha-256/<digest>` when the directory
+advertises `issuerDomainNames`, and fall back to the raw `accounturi` form
+(plus the `issuer-domain-names` spelling) when it does not. Google currently
+serves the draft-01 dialect.
 
 ## Options
 
