@@ -15,10 +15,10 @@ from a per-order token. You publish it **once**; later runs reuse it.
 
 > **Experimental.** The example tracks
 > [draft-ietf-acme-dns-persist-04](https://datatracker.ietf.org/doc/html/draft-ietf-acme-dns-persist-04),
-> which binds the account with `accountdigest=sha-256/<digest>` and which the
-> CA signals through `issuerDomainNames` directory metadata. When a CA instead
-> serves the older draft-01 dialect (spelled `issuer-domain-names`, raw
-> `accounturi`), the example writes that form automatically. Google's
+> which binds the account with `accountdigest=sha-256/<digest>` and spells the
+> challenge's issuer list `issuerDomainNames`. When a CA instead serves the
+> older draft-01 dialect (spelled `issuer-domain-names`, raw `accounturi`), the
+> example writes that form automatically. Google's
 > [September 2026 announcement](https://developers.google.com/public-key-infrastructure/updates/september2026-dns-persist-01)
 > documents draft-01, so with Google you get the raw account URL as in Google's
 > own example record.
@@ -81,9 +81,10 @@ gets a record that binds the account by digest, with no account URL in DNS:
   Value: "pki.goog; accountdigest=sha-256/<base64url digest>; policy=wildcard"
 ```
 
-The example takes whichever form the CA's directory asks for; nothing is
-configured for it. Create that TXT record at your DNS provider. When it
-resolves, press Enter.
+The example takes whichever form the CA's challenge asks for; nothing is
+configured for it. With draft-01 the `accounturi` must reproduce the account
+URL the CA returned exactly. Create that TXT record at your DNS provider. When
+it resolves, press Enter.
 The example submits the challenge, waits for validation, finalizes the order,
 writes `state/cert.pem` and `state/key.pem`, and starts the HTTPS server.
 
@@ -103,6 +104,10 @@ hello from a dns-persist-01 certificate
 > a browser configured to use DNS-over-HTTPS bypasses `/etc/hosts` and may not
 > reach the local server. In that case use `curl` or a browser that uses the
 > system DNS resolver, or open <https://localhost:8443/>.
+
+Several CAs can be authorized at once: publish one record per CA at
+`_validation-persist.<domain>`, and each CA reads only the record whose first
+field is its Issuer Domain Name.
 
 ## Wildcard certificates
 
@@ -293,12 +298,12 @@ Both secret files are written with mode `0600`. `state/` is git-ignored.
 
 ## Testing against Pebble
 
-Pebble implements the draft-01 dialect and advertises no directory metadata
-that would select draft-04. Set `ca.root_certificate` to Pebble's root CA,
+Pebble implements the draft-01 dialect: its challenge carries the
+`issuer-domain-names` spelling. Set `ca.root_certificate` to Pebble's root CA,
 `ca.issuer_domain_name` to `pebble.letsencrypt.org`, and `ca.directory_url` to
 your Pebble directory. The account then uses the raw account URL, which Pebble
-validates. When Pebble advances to a later revision, the example follows the
-directory metadata without code changes.
+validates. Once Pebble moves to draft-04's `issuerDomainNames` spelling, the
+example follows without code changes.
 
 ## Library dependency and credit
 
@@ -313,10 +318,10 @@ Cargo points at the `dns-persist-01` branch of the fork
 checkout is needed.
 
 The branch implements draft-04 and keeps draft-01 compatibility for CAs that
-still serve it. Records use `accountdigest=sha-256/<digest>` when the directory
-advertises `issuerDomainNames`, and fall back to the raw `accounturi` form
-(plus the `issuer-domain-names` spelling) when it does not. Google currently
-serves the draft-01 dialect.
+still serve it. A challenge that spells the issuer list `issuerDomainNames`
+gets `accountdigest=sha-256/<digest>` records; the older `issuer-domain-names`
+spelling produces the raw `accounturi` form. Google currently serves the
+draft-01 dialect.
 
 ## Options
 
