@@ -14,6 +14,8 @@ http-body-util = "0.1"
 hyper = { version = "1", features = ["server", "http1"] }
 hyper-rustls = "0.27"
 hyper-util = { version = "0.1", features = ["client-legacy", "server-auto", "tokio"] }
+# Custom fork with the draft-04 dns-persist-01 support that is not merged
+# upstream yet: https://github.com/rmoriz/instant-acme/tree/dns-persist-01
 instant-acme = { git = "https://github.com/rmoriz/instant-acme", branch = "dns-persist-01", features = ["rcgen", "time"] }
 rustls = "0.23"
 rustls-pemfile = "2"
