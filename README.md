@@ -6,8 +6,8 @@ A small HTTPS server (or certificate-only agent) built entirely on the great
 [`djc/instant-acme`](https://github.com/djc/instant-acme) project, which does
 the ACME work — account handling, JWS signing, orders, challenges, renewal
 and certificate retrieval. It builds against a
-[custom fork](https://github.com/rmoriz/instant-acme/tree/dns-persist-01) until
-the `dns-persist-01` work lands upstream (see
+[fork](https://github.com/rmoriz/instant-acme/tree/dns-persist-01) that we
+maintain until `dns-persist-01` is finalized (see
 [Library dependency and credit](#library-dependency-and-credit)). This
 repository only adds config parsing, the `dns-persist-01` wiring, lifetime
 handling, the CT lookup and serving, so all credit for the protocol belongs
@@ -315,11 +315,11 @@ Everything protocol-related is [`instant-acme`](https://github.com/djc/instant-a
 by [djc](https://github.com/djc) and its contributors, available under
 Apache-2.0. An example like this would be a lot of work without it.
 
-Cargo points at a custom fork of `instant-acme`: the `dns-persist-01` branch of
-<https://github.com/rmoriz/instant-acme/tree/dns-persist-01> — the branch behind
-[PR #360](https://github.com/djc/instant-acme/pull/360) — because
-`dns-persist-01` is not merged upstream yet. It is fetched from GitHub, so no
-local checkout is needed.
+Cargo points at our own fork of `instant-acme`, the `dns-persist-01` branch of
+<https://github.com/rmoriz/instant-acme/tree/dns-persist-01>. The work started
+as [PR #360](https://github.com/djc/instant-acme/pull/360), which will not land
+upstream; we maintain the fork until the `dns-persist-01` draft is finalized.
+It is fetched from GitHub, so no local checkout is needed.
 
 The branch implements draft-04 and keeps draft-01 compatibility for CAs that
 still serve it. A challenge that spells the issuer list `issuerDomainNames`
