@@ -14,9 +14,10 @@ validation record is derived from your account, the domain and the CA, not
 from a per-order token. You publish it **once**; later runs reuse it.
 
 > **Experimental.** `instant-acme` implements
-> [draft-ietf-acme-dns-persist-03](https://datatracker.ietf.org/doc/html/draft-ietf-acme-dns-persist-03)
-> and falls back to the draft-01 dialect when the CA does not advertise
-> `accountHashPrefix` (raw `accounturi`, `issuer-domain-names`). Google's
+> [draft-ietf-acme-dns-persist-04](https://datatracker.ietf.org/doc/html/draft-ietf-acme-dns-persist-04)
+> (`accountdigest=sha-256/<digest>`) and falls back to the draft-01 dialect when
+> the CA does not advertise `issuerDomainNames` (raw `accounturi`,
+> `issuer-domain-names`). Google's
 > [September 2026 announcement](https://developers.google.com/public-key-infrastructure/updates/september2026-dns-persist-01)
 > documents draft-01, so with Google the example writes the raw account URL as
 > in Google's own example record.
@@ -130,7 +131,7 @@ Things worth knowing:
 
 - The draft requires `policy=wildcard` whenever the authorization is a
   wildcard (sections 5 and 6 of
-  [draft-ietf-acme-dns-persist-03](https://datatracker.ietf.org/doc/html/draft-ietf-acme-dns-persist-03)).
+  [draft-ietf-acme-dns-persist-04](https://datatracker.ietf.org/doc/html/draft-ietf-acme-dns-persist-04)).
   Without it the record only authorizes the exact name, and the wildcard
   authorization fails validation. Because the record is persistent, publish it
   with the policy from the start instead of adding it later.
@@ -296,7 +297,7 @@ checkout is needed.
 
 Google currently serves the draft-01 dialect; the branch includes the
 draft-01 compatibility (raw `accounturi` when the directory has no
-`accountHashPrefix`, plus the `issuer-domain-names` spelling).
+`issuerDomainNames` baseline, plus the `issuer-domain-names` spelling).
 
 ## Options
 
